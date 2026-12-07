@@ -1,0 +1,110 @@
+================================================================================
+APPLICATIONS OF ICT - LAB 13 LOG FILE
+Capstone Project - Part I: Development of a RAG-based Chatbot Application
+Roll No: BSCS26051
+================================================================================
+
+Task 1: Create your GitHub repository
+What I did: Signed in to github.com, created a new public repository for my capstone project, and initialized it with a README file.
+Settings or values used: Repository name = BSCS26051_ICT_project, README = Enabled.
+Problems and fixes: None. Repository was created without issues.
+Result: GitHub repository BSCS26051_ICT_project is live and ready to store my lab files.
+
+--------------------------------------------------------------------------------
+
+Task 2: Create a text file for your API keys
+What I did: Created a local plain-text file on my computer to securely store all API keys and account IDs during development, ensuring it is kept out of the GitHub repository.
+Settings or values used: File name = api_keys.txt (stored locally only).
+Problems and fixes: Made sure not to place api_keys.txt inside any folder scheduled for GitHub upload to prevent accidental key exposure.
+Result: Local secret storage file created safely.
+
+--------------------------------------------------------------------------------
+
+Task 3: Create a Groq account and get an API key
+What I did: Signed up at console.groq.com, navigated to the API Keys menu, generated a new API key, and saved it into my local api_keys.txt file.
+Settings or values used: Service = Groq, Key Name = ict-lab13, Variable = GROQ_API_KEY (actual key omitted for security).
+Problems and fixes: Groq displays the key only once upon creation, so I copied and saved it immediately before closing the dialog.
+Result: Groq API key acquired and stored safely.
+
+--------------------------------------------------------------------------------
+
+Task 4: Create a Pinecone account and get an API key
+What I did: Registered for a free plan at app.pinecone.io, opened the API Keys section, copied my API key, and saved it to api_keys.txt.
+Settings or values used: Service = Pinecone (Free Plan), Metric = cosine, Dimension = 1024, Variable = PINECONE_API_KEY (actual key omitted for security).
+Problems and fixes: None.
+Result: Pinecone account and API key ready for vector storage.
+
+--------------------------------------------------------------------------------
+
+Task 5: Create a Cloudflare account and get your Account ID and API token
+What I did: Created and verified an account at dash.cloudflare.com, navigated to AI -> Workers AI -> Use REST API, generated a Workers AI API token, and copied both the token and my Account ID into api_keys.txt. Selected the required 1024-dimension text embedding model from the catalog.
+Settings or values used: Service = Cloudflare Workers AI, Model = @cf/baai/bge-large-en-v1.5 (vector size = 1024), Variables = CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (values omitted for security).
+Problems and fixes: Verified that @cf/baai/bge-large-en-v1.5 was selected instead of the small (384) or base (768) variants so the vector dimensions match Pinecone's 1024-dimension index.
+Result: Cloudflare credentials and embedding model configured properly.
+
+--------------------------------------------------------------------------------
+
+Task 6: Open the notebook and set up the connections
+What I did: Uploaded PDF_Chatbot.ipynb to Google Colab, saved a copy in Google Drive renamed with my roll number, reviewed all five notebook sections, and replaced the placeholder credentials and index names.
+Settings or values used: Notebook name = BSCS26051_ICT_Lab13.ipynb, Model = @cf/baai/bge-large-en-v1.5, Initial Index Name = bscs26051-chunk500.
+Problems and fixes: Ensured the Pinecone index name used only lowercase letters and hyphens (bscs26051-chunk500) rather than uppercase letters or underscores to comply with Pinecone naming rules.
+Result: All API connections and notebook cells configured and ready to run.
+
+--------------------------------------------------------------------------------
+
+Task 7: Pass the PDF and create the embeddings
+What I did: Ran the install and import cells on the default Colab CPU runtime, uploaded the provided PDF (Grokking Deep Learning), split the text using the default medium chunk settings, generated 1024-dimensional embeddings via Cloudflare, and upserted the vectors into Pinecone.
+Settings or values used: PDF = Grokking Deep Learning, chunk_size = 500, chunk_overlap = 50, index = bscs26051-chunk500, embedding dimension = 1024.
+Problems and fixes: Processing a full textbook PDF took several moments to embed and upload; waited for all batches to complete before querying.
+Result: 3288 chunks created and stored successfully in bscs26051-chunk500.
+
+--------------------------------------------------------------------------------
+
+Task 8: Write your own system prompt
+What I did: Replaced the placeholder reminder text in Section 4 with a custom system prompt defining the AI's role, strict reliance on PDF context, fallback behavior when information is missing, and response tone/formatting.
+Settings or values used:
+System Prompt:
+"You are a helpful study assistant for the book Grokking Deep Learning. Your job is to answer my questions using only the PDF text chunks given to you. Do not use any outside information or make up answers. If the answer is not in the provided text, simply say "Sorry, I cannot find that in the PDF." Keep your answers easy to understand, polite, and about 3 to 4 sentences long, using bullet points when listing things."
+Problems and fixes: Adjusted prompt instructions to keep responses concise (3-4 sentences) and structured with bullet points when listing concepts.
+Result: Custom system prompt applied and active in Section 4.
+
+--------------------------------------------------------------------------------
+
+Task 9: Create three indexes with different chunk settings
+What I did: Built two additional Pinecone indexes (Setup A for small chunks and Setup C for large chunks) by updating chunk_size, chunk_overlap, and index names in Sections 2 and 3, then verified all three indexes on the Pinecone dashboard.
+Settings or values used:
+- Setup A (Small): chunk_size = 200, chunk_overlap = 20, index = bscs26051-chunk200 (1253 chunks)
+- Setup B (Medium): chunk_size = 500, chunk_overlap = 50, index = bscs26051-chunk500 (3288 chunks)
+- Setup C (Large): chunk_size = 1000, chunk_overlap = 100, index = bscs26051-chunk1000 (638 chunks)
+Problems and fixes: Made sure to update the index name in both create_index(name=...) and pc.Index(...) before running each setup to avoid overwriting an existing index.
+Result: All three indexes (bscs26051-chunk200, bscs26051-chunk500, bscs26051-chunk1000) created and populated in Pinecone.
+
+--------------------------------------------------------------------------------
+
+Task 10: Test all three indexes with the same question
+What I did: Pointed the index variable to each of the three Pinecone indexes one by one, launched the Gradio chat interface in a fresh session for each setup, asked the exact same multi-sentence question from Chapter 2, and recorded the outputs in my report.
+Settings or values used:
+- Question asked: "What is the difference between parametric and nonparametric machine learning models, and how do they learn differently?"
+- top_k = 4
+- Tested indexes: bscs26051-chunk200, bscs26051-chunk500, bscs26051-chunk1000
+Problems and fixes: Used demo.close() before switching indexes so old Gradio sessions did not interfere with new tests.
+Result:
+- Setup A (200/20): "Sorry, I could not find that in PDF." (Chunks were too small and fragmented the explanation.)
+- Setup B (500/50): Returned a complete, accurate answer comparing fixed parameters tuned by trial-and-error vs. data-determined parameters learned by counting/probability.
+- Setup C (1000/100): "Sorry, I could not find that in PDF." (Chunks contained too much surrounding text, diluting semantic similarity.)
+
+--------------------------------------------------------------------------------
+
+Task 11: Clean your notebook before sharing
+What I did: Replaced all real API keys and Account IDs in BSCS26051_ICT_Lab13.ipynb with the required placeholder strings, verified that no cell outputs displayed any secrets, and downloaded the cleaned .ipynb file.
+Settings or values used: Placeholders = "YOUR_PINECONE_API_KEY", "YOUR_GROQ_API_KEY", "YOUR_CLOUDFLARE_API_TOKEN", "YOUR_CLOUDFLARE_ACCOUNT_ID".
+Problems and fixes: Checked all code cells and outputs thoroughly before downloading to ensure zero sensitive credentials remained.
+Result: Cleaned notebook BSCS26051_ICT_Lab13.ipynb saved and safe for public GitHub upload.
+
+--------------------------------------------------------------------------------
+
+Task 12 & 13: Keep a log file and push work to GitHub
+What I did: Documented every lab task, setting, error/fix, system prompt, and test result in BSCS26051_ICT_log.txt, exported my comparison report as BSCS26051_ICT_Lab13_Report.pdf, and prepared all three files for upload to BSCS26051_ICT_project on GitHub.
+Settings or values used: Files to upload = BSCS26051_ICT_Lab13.ipynb, BSCS26051_ICT_Lab13_Report.pdf, BSCS26051_ICT_log.txt.
+Problems and fixes: Verified that api_keys.txt is excluded from the repository and inspected the uploaded notebook on GitHub to confirm no keys are visible.
+Result: Lab 13 prototype, report, and log file completed and ready for submission on Google Classroom.
