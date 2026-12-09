@@ -108,3 +108,15 @@ What I did: Documented every lab task, setting, error/fix, system prompt, and te
 Settings or values used: Files to upload = BSCS26051_ICT_Lab13.ipynb, BSCS26051_ICT_Lab13_Report.pdf, BSCS26051_ICT_log.txt.
 Problems and fixes: Verified that api_keys.txt is excluded from the repository and inspected the uploaded notebook on GitHub to confirm no keys are visible.
 Result: Lab 13 prototype, report, and log file completed and ready for submission on Google Classroom.
+
+
+Lab 14:
+- Added main.py and public/index.html to the project folder.
+- Created .gitignore, .env and requirements.txt, then set up the .venv and installed the packages.
+- Pasted my Lab 13 system prompt and started the server with uvicorn main:app --reload.
+- Tested normal questions and leak questions. Most of them leaked "PDF", "chapter" or "context".
+- Rewrote the system prompt and guardrail in four rounds: removed PDF wording, added forbidden words,
+  made the bot check the question first, allowed follow-ups, and added a strict topic rule.
+- Retested all questions. The bot now refuses off-topic and "how do you work" questions
+  and still answers normal ones.
+- Updated the report with the test table, then pushed to GitHub.
